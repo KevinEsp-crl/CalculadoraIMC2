@@ -1,18 +1,18 @@
-
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <!DOCTYPE html>
-<html>
+<html lang="es">
     <head>
         <meta charset="UTF-8">
         <title>Registro de usuario</title>
     </head>
-
     <body>
-
         <h1>Registro de usuario</h1>
 
-        <form action="RegistroServlet" method="post">
+        <% if (request.getAttribute("error") != null) { %>
+            <p style="color:red"><%= request.getAttribute("error") %></p>
+        <% } %>
 
+        <form action="${pageContext.request.contextPath}/RegistroServlet" method="post">
             <label>Nombre completo:</label><br>
             <input type="text" name="nombre" required>
             <br><br>
@@ -22,7 +22,7 @@
             <br><br>
 
             <label>Contraseña:</label><br>
-            <input type="password" name="contraseña" required>
+            <input type="password" name="password" required>
             <br><br>
 
             <label>Edad:</label><br>
@@ -38,14 +38,13 @@
             <br><br>
 
             <label>Estatura (metros):</label><br>
-            <input type="number" name="estatura"
-                   min="1" max="2.5" step="0.01" required>
+            <input type="number" name="estatura" min="1" max="2.5" step="0.01" required>
             <br><br>
 
             <button type="submit">Registrarse</button>
-
         </form>
 
+        <br>
+        <a href="${pageContext.request.contextPath}/LoginServlet">Ya tengo cuenta</a>
     </body>
 </html>
-```

@@ -5,27 +5,42 @@ import com.mycompany.calculadoraimc.modelo.MedicionIMC;
 import com.mycompany.calculadoraimc.modelo.Usuario;
 import java.io.IOException;
 import java.util.Date;
-import javax.servlet.ServletException;
-import javax.servlet.annotation.WebServlet;
-import javax.servlet.http.HttpServlet;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-import javax.servlet.http.HttpSession;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 
 @WebServlet(name = "CalculoServlet", urlPatterns = {"/CalculoServlet"})
 public class CalculoServlet extends HttpServlet {
+
+    private Usuario obtenerUsuario(HttpServletRequest request) {
+        HttpSession session = request.getSession(false);
+        return (session == null) ? null : (Usuario) session.getAttribute("usuario");
+    }
+
+    @Override
+    protected void doGet(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+
+        // Sin sesión no se puede calcular
+        if (obtenerUsuario(request) == null) {
+            response.sendRedirect(request.getContextPath() + "/LoginServlet");
+            return;
+        }
+        request.getRequestDispatcher("/WEB-INF/imc.jsp").forward(request, response);
+    }
 
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
 
-        HttpSession session = request.getSession(false);
-        Usuario usuario = (session == null) ? null
-                : (Usuario) session.getAttribute("usuario");
+        request.setCharacterEncoding("UTF-8");
 
-        // Sin sesión no se puede calcular
+        Usuario usuario = obtenerUsuario(request);
         if (usuario == null) {
-            response.sendRedirect("login.jsp");
+            response.sendRedirect(request.getContextPath() + "/LoginServlet");
             return;
         }
 
@@ -33,13 +48,13 @@ public class CalculoServlet extends HttpServlet {
         try {
             peso = Double.parseDouble(request.getParameter("peso"));
         } catch (NumberFormatException | NullPointerException e) {
-            response.sendRedirect("imc.jsp?error=peso");
+            mostrarError(request, response, "Escribe una masa corporal válida.");
             return;
         }
 
         // No se aceptan 0 ni negativos
         if (peso <= 0) {
-            response.sendRedirect("imc.jsp?error=peso");
+            mostrarError(request, response, "La masa corporal debe ser mayor que 0.");
             return;
         }
 
@@ -48,6 +63,16 @@ public class CalculoServlet extends HttpServlet {
 
         boolean ok = new MedicionDAO().guardar(medicion);
 
-        response.sendRedirect(ok ? "imc.jsp" : "imc.jsp?error=guardar");
+        if (ok) {
+            response.sendRedirect(request.getContextPath() + "/CalculoServlet");
+        } else {
+            mostrarError(request, response, "No se pudo guardar la medición.");
+        }
+    }
+
+    private void mostrarError(HttpServletRequest request, HttpServletResponse response, String mensaje)
+            throws ServletException, IOException {
+        request.setAttribute("error", mensaje);
+        request.getRequestDispatcher("/WEB-INF/imc.jsp").forward(request, response);
     }
 }
