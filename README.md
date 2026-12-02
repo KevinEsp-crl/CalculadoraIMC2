@@ -384,3 +384,8 @@ Este archivo WAR puede utilizarse para desplegar la aplicación en un servidor d
 Proyecto académico desarrollado para Tecmilenio.
 
 **Tecnologías principales:** Java, JSP, Servlets, Maven, SQL Server, GlassFish y JUnit.
+
+
+## Inicio de sesión
+
+La aplicación permite a los usuarios iniciar sesión mediante su usuario y contraseña. Las credenciales son verificadas mediante la base de datos y, si son correctas, el usuario puede acceder a la calculadora de IMC.
